@@ -1,104 +1,145 @@
-# Latihan Soal SAS Informatika Kelas VIII — SMPN 19 Kota Bekasi
+# Latihan Soal SAS Ganjil — Informatika Kelas VIII
 
-Aplikasi kuis web statis (HTML + CSS + JavaScript murni, tanpa dependensi berbayar).
+Aplikasi kuis web **statis** (HTML + CSS + JavaScript murni, tanpa backend)
+bergaya asesmen digital **TKA Kemendikdasmen**. Siap diunggah ke **GitHub Pages**.
 
-## Struktur Berkas
-/
+## Fitur
+
+- Form identitas peserta (Nama, Kelas, No. Absen) — dapat dikonfigurasi.
+- Seluruh soal dan opsi jawaban **diacak** setiap sesi (Fisher-Yates), kunci jawaban tetap akurat.
+- Panel navigasi nomor soal: *belum dijawab*, *sudah dijawab*, *ragu-ragu*, *sedang dikerjakan*.
+- Indikator progres pengerjaan, **tanpa batas waktu**.
+- Struktur soal terpisah jelas: Header/Identitas → Stimulus → Pertanyaan → Pilihan Jawaban → Navigasi.
+- Responsif penuh (HP portrait & desktop), tanpa overflow horizontal.
+- Proteksi anti copy-paste sisi klien.
+- Hasil akhir **ringkas saja**: identitas, jumlah terjawab, jumlah benar, skor 0–100, kategori.
+  **Tidak** menampilkan kunci jawaban / pembahasan per nomor.
+- Tombol **Mulai Ulang** untuk mengacak ulang dan mengerjakan kembali.
+
+## Struktur Folder
+.
 ├── index.html
-├── styles.css
-├── data-soal.js ← bank soal + konfigurasi (judul, KKM, pesan hasil)
-├── app.js ← mesin kuis (shuffle, navigasi, penilaian, anti-salin)
-├── assets/ ← (opsional) gambar soal, mis. GAMBAR-SOAL-NOMOR-51.png
+├── css/
+│ └── style.css
+├── js/
+│ ├── questions.js ← konfigurasi + bank soal + kunci jawaban
+│ └── app.js ← logika aplikasi
 └── README.md
 
 text
 
-## Kustomisasi Cepat
-
-Semua pengaturan ada di bagian atas `data-soal.js` pada objek `QUIZ_CONFIG`:
-
-- `judul` / `subjudul` — identitas ujian.
-- `batasWaktuMenit` — `null` berarti tanpa batas waktu.
-- `kkm` — ambang status Tuntas / Belum Tuntas.
-- `pesanHasil` — teks keterangan hasil akhir per rentang nilai.
-
-Untuk menambah soal 51–100, tambahkan objek baru ke array `SOAL_DATA`
-(mengikuti format yang didokumentasikan di dalam berkas).
+Semua path aset bersifat **relatif** (`css/style.css`, `js/questions.js`, `js/app.js`),
+sehingga langsung berjalan di GitHub Pages tanpa konfigurasi tambahan.
 
 ## Menjalankan Secara Lokal
 
-Buka `index.html` langsung di peramban, atau jalankan server statis:
+1. Unduh/kloning folder proyek.
+2. Buka `index.html` langsung di browser, **atau** jalankan server lokal:
+   ```bash
+   python -m http.server 8000
+lalu akses http://localhost:8000.
 
-```bash
-python -m http.server 8000
-# lalu buka http://localhost:8000
-Unggah ke GitHub dan Aktifkan GitHub Pages
-Buat repository baru
+Menambah / Mengubah Soal
+Buka js/questions.js. Setiap butir soal adalah satu objek:
 
-Masuk ke https://github.com → tombol + → New repository.
+js
+{
+  id: 52,
+  stimulus: 'teks wacana / data pendukung (opsional)',
+  question: 'Pokok soal ....',
+  options: ['opsi A', 'opsi B', 'opsi C', 'opsi D'],
+  answer: 'B'          // kunci jawaban: 'A' | 'B' | 'C' | 'D'
+}
+Tambahkan objek baru di akhir array window.QUESTIONS (pisahkan dengan koma).
 
-Nama misalnya latihan-sas-informatika-8.
+Jumlah soal, navigasi, progres, dan skor otomatis menyesuaikan.
 
-Pilih Public → Create repository.
+answer diisi huruf opsi pada urutan asli (sebelum diacak).
+Aplikasi menyimpan pemetaan opsi, sehingga pengacakan tidak merusak kunci.
 
-Unggah berkas
+Mengubah Identitas Peserta
+Sunting window.QUIZ_CONFIG.fields pada js/questions.js:
 
-Cara GUI: pada halaman repository klik Add file → Upload files,
-seret index.html, styles.css, data-soal.js, app.js, folder assets/,
-dan README.md. Klik Commit changes.
+js
+fields: [
+  { id: 'nama',    label: 'Nama Lengkap', type: 'text', required: true,  placeholder: 'Tulis nama lengkap' },
+  { id: 'kelas',   label: 'Kelas',        type: 'text', required: true,  placeholder: 'Contoh: VIII A' },
+  { id: 'absen',   label: 'No. Absen',    type: 'text', required: true,  placeholder: 'Contoh: 12' },
+  { id: 'sekolah', label: 'Asal Sekolah', type: 'text', required: false, placeholder: 'Opsional' }
+]
+Mengubah Skala Nilai & Kategori
+js
+scaleMin: 0,
+scaleMax: 100,
+categories: [
+  { min: 90, label: 'Sangat Baik',     desc: '...' },
+  { min: 80, label: 'Baik',            desc: '...' },
+  { min: 70, label: 'Cukup',           desc: '...' },
+  { min: 0,  label: 'Perlu Bimbingan', desc: '...' }
+]
+Mengaktifkan / Menonaktifkan Pengacakan
+js
+shuffleQuestions: true,   // acak urutan soal
+shuffleOptions: true      // acak urutan opsi A–D
+Catatan Teknis Proteksi Anti Copy-Paste
+Proteksi (CSS user-select: none, blokir copy/cut/contextmenu/dragstart,
+serta pintasan Ctrl/Cmd + C, A, U, S, X) bersifat pencegahan pada antarmuka browser
+— bukan keamanan kriptografi. Karena seluruh data soal dikirim ke sisi klien,
+pengguna yang terampil tetap dapat membaca sumber halaman melalui DevTools.
+Untuk keamanan sungguhan diperlukan backend/otentikasi (di luar cakupan proyek statis ini).
 
-Cara Git (terminal):
+Deploy ke GitHub Pages
+Buat repositori baru di GitHub, misalnya kuis-sas-informatika.
 
-bash
-git init
-git add .
-git commit -m "Aplikasi latihan soal SAS Informatika Kelas VIII"
-git branch -M main
-git remote add origin https://github.com/USERNAME/latihan-sas-informatika-8.git
-git push -u origin main
-Aktifkan GitHub Pages
+Unggah index.html, folder css/, folder js/, dan README.md
+(jaga struktur folder tetap sama).
 
-Buka Settings repository → menu Pages (kiri).
+Masuk Settings → Pages.
 
 Pada Source, pilih Deploy from a branch.
 
-Branch: main — Folder: / (root) → Save.
+Pilih Branch: main dan folder / (root), lalu Save.
 
-Tunggu 1–2 menit, lalu buka:
-https://USERNAME.github.io/latihan-sas-informatika-8/
+Tunggu 1–2 menit; situs tersedia di
+https://<username>.github.io/kuis-sas-informatika/.
 
-Memperbarui konten
-
-Setiap perubahan yang di-commit ke branch main akan otomatis
-diperbarui di GitHub Pages (biasanya < 1 menit).
-
-Catatan Teknis
-Seluruh path bersifat relatif (./styles.css, ./assets/...), sehingga
-langsung berjalan di GitHub Pages tanpa konfigurasi tambahan.
-
-Gambar soal: letakkan berkas di folder assets/ lalu isi gambar.src
-pada objek soal. Bila berkas belum ada, aplikasi menampilkan kotak fallback
-yang rapi tanpa memicu galat konsol.
-
-Proteksi anti-salin (user-select: none, blokir klik kanan, copy, cut,
-dragstart, serta Ctrl/Cmd + C, +X, +S, +U) bersifat preventif di
-sisi peramban untuk penggunaan normal dan tidak menggantikan keamanan
-sisi server.
-
-Layar hasil hanya menampilkan nilai akhir, jumlah soal terjawab, dan
-status. Rincian benar/salah per butir serta kunci jawaban tidak ditampilkan.
+Lisensi
+Bebas digunakan untuk keperluan pembelajaran di sekolah.
 
 text
 
 ---
 
-### Ringkasan yang perlu Anda ketahui
+## 7. Panduan Singkat Unggah ke GitHub & Aktifkan GitHub Pages
 
-| Aspek | Status |
-|---|---|
-| Soal terpasang | **50 butir** (nomor asli 1–50, metadata `n` dipertahankan) |
-| Kunci jawaban | Diturunkan dari isi stimulus tiap soal (dokumen sumber tidak memuat tabel kunci eksplisit) |
-| Soal 51–100 | **Belum ada di dokumen sumber** — slot sudah disiapkan di `data-soal.js` beserta contoh format `complex` dan `truefalse` |
-| Pengacakan | Fisher-Yates pada seluruh bank soal; stimulus, opsi, dan kunci tetap terikat pada `n` |
-| Tipe soal didukung | `single`, `complex`, `truefalse` (renderer & penilai sudah siap) |
-| Hasil akhir | Hanya nilai, jumlah terjawab, status — tanpa rincian benar/salah dan tanpa kunci |
+1. **Buat repositori baru** di GitHub (mis. `kuis-sas-informatika`), set **Public**.
+2. **Unggah berkas** dengan salah satu cara:
+   - **Via web:** tombol *Add file → Upload files*, lalu tarik `index.html`, folder `css`, folder `js`, dan `README.md`. Commit.
+   - **Via terminal:**
+     ```bash
+     git init
+     git add .
+     git commit -m "Aplikasi kuis SAS Informatika VIII"
+     git branch -M main
+     git remote add origin https://github.com/USERNAME/kuis-sas-informatika.git
+     git push -u origin main
+Buka Settings → Pages.
+
+Bagian Build and deployment → Source: pilih Deploy from a branch.
+
+Branch: main, Folder: / (root) → Save.
+
+Tunggu ±1–2 menit, lalu buka https://USERNAME.github.io/kuis-sas-informatika/.
+
+Selesai — aplikasi langsung berjalan karena semua path bersifat relatif.
+
+Ringkasan Catatan Teknis
+Aspek	Implementasi
+Pengacakan soal	Fisher-Yates pada array indeks (state.order)
+Pengacakan opsi	state.maps[pos] menyimpan urutan indeks opsi asli → kunci tetap akurat
+Skor	round(benar/total × (max−min)) + min, default 0–100
+Hasil	Hanya ringkasan: identitas, terjawab, benar, skor, kategori — tanpa kunci/pembahasan
+Proteksi	user-select:none + blokir copy/cut/contextmenu/dragstart + pintasan Ctrl/Cmd+C/A/U/S/X, Shift+Ctrl+I/J/C/K, F12
+Responsif	Mobile-first; panel navigasi menjadi drawer + FAB di layar < 960 px
+Dependensi	Nol (tanpa CDN, tanpa framework, tanpa aset eksternal)
+Dua koreksi salah-ketik OCR pada dokumen sumber yang saya rapikan: opsi B soal 20 (Ganiil → Ganjil) dan opsi D soal 32 (skingatan → singkatan).
