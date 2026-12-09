@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Latihan Soal Sumatif Akhir Semester Ganjil Informatika Kelas VIII - SMPN 19 Kota Bekasi">
+<meta name="theme-color" content="#0b2239">
+<title>Latihan Soal SAS Informatika Kelas VIII — SMPN 19 Kota Bekasi</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================= HEADER ================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">SAS</span>
+        <div class="brand-text">
+          <h1>Latihan Soal SAS Informatika</h1>
+          <p>Kelas VIII &bull; SMPN 19 Kota Bekasi</p>
+        </div>
+      </div>
+      <span class="header-badge">2026/2027</span>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ================= LAYAR MULAI ================= -->
+    <section id="screen-start" class="screen is-active" aria-labelledby="startTitle">
+      <div class="card start-card">
+        <p class="eyebrow">Sumatif Akhir Semester Ganjil</p>
+        <h2 id="startTitle" class="start-title">Latihan Soal Informatika Kelas VIII</h2>
+        <p class="start-sub">SMPN 19 Kota Bekasi &mdash; Tahun Ajaran 2026/2027</p>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Jumlah Soal</span>
+            <span class="info-value" id="infoTotal">&mdash;</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Waktu</span>
+            <span class="info-value">Tanpa batas waktu</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Bentuk Soal</span>
+            <span class="info-value">Pilihan Ganda</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Penilaian</span>
+            <span class="info-value">Otomatis</span>
+          </div>
+        </div>
+
+        <div class="petunjuk">
+          <h3>Petunjuk Pengerjaan</h3>
+          <ul>
+            <li>Bacalah setiap soal dengan teliti sebelum memilih jawaban.</li>
+            <li>Pilih satu jawaban yang paling tepat, yaitu A, B, C, atau D.</li>
+            <li>Urutan soal diacak setiap kali latihan dimulai.</li>
+            <li>Kerjakan secara mandiri. Periksa kembali jawaban sebelum mengirim.</li>
+            <li>Hasil akhir hanya menampilkan nilai dan jumlah soal terjawab; rincian benar/salah serta kunci jawaban tidak ditampilkan.</li>
+          </ul>
+        </div>
+
+        <p class="start-warning" id="startWarning" hidden></p>
+
+        <button type="button" id="btnStart" class="btn btn-primary btn-block">Mulai Latihan</button>
+      </div>
+    </section>
+
+    <!-- ================= LAYAR KUIS ================= -->
+    <section id="screen-quiz" class="screen" aria-labelledby="quizLabel">
+      <h2 id="quizLabel" class="visually-hidden">Lembar Soal</h2>
+
+      <div class="quiz-top">
+        <div class="quiz-progress-text">
+          <span>Soal <strong id="currentNo">1</strong> dari <strong id="totalNo">0</strong></span>
+          <span id="answeredCount" class="answered-count">0 / 0 terjawab</span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <article class="card question-card" id="questionCard" aria-live="polite"></article>
+
+      <div class="quiz-controls">
+        <button type="button" id="btnPrev" class="btn btn-ghost">&larr; Sebelumnya</button>
+        <button type="button" id="btnNext" class="btn btn-primary">Selanjutnya &rarr;</button>
+      </div>
+
+      <section class="card nav-card" aria-labelledby="navTitle">
+        <h3 id="navTitle" class="card-title">Navigasi Soal</h3>
+        <div class="nav-grid" id="navGrid"></div>
+        <div class="nav-legend">
+          <span><i class="dot dot-current"></i> Soal aktif</span>
+          <span><i class="dot dot-answered"></i> Sudah dijawab</span>
+          <span><i class="dot dot-empty"></i> Belum dijawab</span>
+        </div>
+        <button type="button" id="btnSubmit" class="btn btn-submit btn-block">Selesai &amp; Kirim Jawaban</button>
+      </section>
+    </section>
+
+    <!-- ================= LAYAR HASIL ================= -->
+    <section id="screen-result" class="screen" aria-labelledby="resultTitle">
+      <div class="card result-card">
+        <p class="eyebrow">Hasil Akhir</p>
+
+        <div class="score-circle" id="scoreCircle">
+          <div class="score-inner">
+            <span id="scoreValue">0</span>
+            <small>dari 100</small>
+          </div>
+        </div>
+
+        <h2 id="resultTitle" class="result-title">&mdash;</h2>
+        <p id="resultMsg" class="result-msg">&mdash;</p>
+
+        <dl class="result-stats">
+          <div>
+            <dt>Nilai Akhir</dt>
+            <dd id="statNilai">&mdash;</dd>
+          </div>
+          <div>
+            <dt>Soal Terjawab</dt>
+            <dd id="statTerjawab">&mdash;</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd id="statStatus">&mdash;</dd>
+          </div>
+        </dl>
+
+        <p class="result-note">
+          Rincian jawaban benar/salah per butir soal dan kunci jawaban tidak ditampilkan pada layar hasil.
+        </p>
+
+        <button type="button" id="btnRestart" class="btn btn-primary btn-block">Ulangi Latihan</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>&copy; 2026 SMPN 19 Kota Bekasi &mdash; Latihan Soal SAS Informatika Kelas VIII</p>
+    <p class="footer-note">
+      Catatan teknis: proteksi anti-salin bersifat preventif di sisi peramban (front-end) untuk penggunaan normal
+      dan tidak menggantikan keamanan sisi server.
+    </p>
+  </footer>
+
+</div>
+
+<script src="./data-soal.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
